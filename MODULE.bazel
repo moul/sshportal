@@ -1,0 +1,28 @@
+module(name = "sshportal")
+
+bazel_dep(name = "platforms", version = "1.1.0")
+bazel_dep(name = "rules_go", version = "0.66.0")
+bazel_dep(name = "gazelle", version = "0.55.0")
+bazel_dep(name = "rules_cc", version = "0.2.14")
+
+# Only for the qemu e2e test (platform transition + sh_test).
+bazel_dep(name = "bazel_lib", version = "3.2.2", dev_dependency = True)
+bazel_dep(name = "rules_shell", version = "0.8.0", dev_dependency = True)
+
+# hermetic-llvm (github.com/hermeticbuild/hermetic-llvm): clang, lld and
+# sysroots (glibc, musl, macOS, mingw) downloaded by Bazel. No system cc.
+bazel_dep(name = "llvm", version = "0.8.27")
+
+register_toolchains("@llvm//toolchain:all")
+
+# musl targets need --conlyopt=-D_LARGEFILE64_SOURCE: go-sqlite3 v1.14.9 sets
+# -DHAVE_PREAD64=1 on linux, and musl >= 1.2.4 only declares pread64 and
+# off64_t under _LARGEFILE64_SOURCE. Harmless on glibc, so set it globally
+# (.bazelrc: common --conlyopt=-D_LARGEFILE64_SOURCE).
+
+go_sdk = use_extension("@rules_go//go:extensions.bzl", "go_sdk")
+go_sdk.download(version = "1.27.5")
+
+go_deps = use_extension("@gazelle//:extensions.bzl", "go_deps")
+go_deps.from_file(go_mod = "//:go.mod")
+use_repo(go_deps, "com_github_anmitsu_go_shlex", "com_github_asaskevich_govalidator", "com_github_docker_docker", "com_github_dustin_go_humanize", "com_github_gliderlabs_ssh", "com_github_go_gormigrate_gormigrate_v2", "com_github_kr_pty", "com_github_mgutz_ansi", "com_github_olekukonko_tablewriter", "com_github_pkg_errors", "com_github_reiver_go_oi", "com_github_reiver_go_telnet", "com_github_sabban_bastion", "com_github_smartystreets_goconvey", "com_github_tailscale_depaware", "com_github_urfave_cli", "io_gorm_driver_mysql", "io_gorm_driver_postgres", "io_gorm_driver_sqlite", "io_gorm_gorm", "io_moul_srand", "org_golang_x_crypto", "org_golang_x_tools")

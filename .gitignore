@@ -10,3 +10,5 @@ dist/
 /data
 sshportal.history
 .idea
+bazel-*
+user.bazelrc
