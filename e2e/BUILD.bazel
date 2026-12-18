@@ -1,0 +1,110 @@
+load("@bazel_lib//lib:transitions.bzl", "platform_transition_binary")
+load("@rules_go//go:def.bzl", "go_binary")
+load("@rules_shell//shell:sh_test.bzl", "sh_test")
+
+# Hand-written; gazelle would drop the srcs-less go_binary below.
+# gazelle:ignore
+
+# Same code as //:sshportal, forced static. Manual: on the glibc host lld
+# finds no static libc, so //... must not build it for the host.
+# musl >= 1.2.4 hides pread64/off64_t unless _LARGEFILE64_SOURCE, and
+# go-sqlite3 v1.14.9 sets -DHAVE_PREAD64 on linux: build these with
+# --conlyopt=-D_LARGEFILE64_SOURCE (see the note in MODULE.bazel).
+go_binary(
+    name = "sshportal_static",
+    embed = ["//:sshportal_lib"],
+    pure = "off",
+    static = "on",
+    tags = ["manual"],
+)
+
+platform_transition_binary(
+    name = "sshportal_linux_amd64_musl",
+    binary = ":sshportal_static",
+    tags = ["manual"],
+    target_platform = "@llvm//platforms:linux_amd64_musl",
+)
+
+platform_transition_binary(
+    name = "sshportal_linux_arm64_musl",
+    binary = ":sshportal_static",
+    tags = ["manual"],
+    target_platform = "@llvm//platforms:linux_arm64_musl",
+)
+
+# Copy so the script is executable whatever the checkout mode.
+genrule(
+    name = "static_script",
+    srcs = ["static_test.sh"],
+    outs = ["static.sh"],
+    cmd = "cp $< $@ && chmod +x $@",
+    executable = True,
+)
+
+genrule(
+    name = "file_script",
+    srcs = ["file_test.sh"],
+    outs = ["file.sh"],
+    cmd = "cp $< $@ && chmod +x $@",
+    executable = True,
+)
+
+# Build-only cross targets, default (non static) link: name -> (platform, file pattern).
+CROSS = {
+    "linux_arm64": ("@llvm//platforms:linux_arm64", "dynamically"),
+    "macos_arm64": ("@llvm//platforms:macos_arm64", "Mach-O"),
+    "windows_amd64": ("@llvm//platforms:windows_amd64", "PE32+"),
+}
+
+[platform_transition_binary(
+    name = "sshportal_" + name,
+    binary = "//:sshportal",
+    tags = ["manual"],
+    target_platform = plat,
+) for name, (plat, _) in CROSS.items()]
+
+[sh_test(
+    name = name + "_file_test",
+    srcs = [":file_script"],
+    args = [
+        "$(rootpath :sshportal_%s)" % name,
+        pattern,
+    ],
+    data = [":sshportal_" + name],
+    tags = ["manual"],
+) for name, (_, pattern) in CROSS.items()]
+
+sh_test(
+    name = "host_file_test",
+    srcs = [":file_script"],
+    args = [
+        "$(rootpath //:sshportal)",
+        "dynamically",
+    ],
+    data = ["//:sshportal"],
+    tags = ["manual"],
+)
+
+# file (+ qemu-aarch64) must be on PATH: --test_env=PATH, so manual.
+sh_test(
+    name = "amd64_musl_test",
+    srcs = [":static_script"],
+    args = [
+        "$(rootpath :sshportal_linux_amd64_musl)",
+        "x86-64",
+    ],
+    data = [":sshportal_linux_amd64_musl"],
+    tags = ["manual"],
+)
+
+sh_test(
+    name = "qemu_arm64_test",
+    srcs = [":static_script"],
+    args = [
+        "$(rootpath :sshportal_linux_arm64_musl)",
+        "aarch64",
+        "qemu-aarch64",
+    ],
+    data = [":sshportal_linux_arm64_musl"],
+    tags = ["manual"],
+)
