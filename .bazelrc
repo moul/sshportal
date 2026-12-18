@@ -1,0 +1,16 @@
+common --bes_backend=
+common --incompatible_strict_action_env
+common --repo_env=BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN=1
+common --experimental_platform_in_output_dir
+# go-sqlite3 v1.14.9 sets HAVE_PREAD64, musl >= 1.2.4 hides pread64 and off64_t without this; harmless elsewhere
+common --conlyopt=-D_LARGEFILE64_SOURCE
+
+common:linux_amd64_musl --platforms=@llvm//platforms:linux_amd64_musl
+common:linux_amd64_musl --@rules_go//go/config:static
+common:linux_arm64 --platforms=@llvm//platforms:linux_arm64
+common:linux_arm64_musl --platforms=@llvm//platforms:linux_arm64_musl
+common:linux_arm64_musl --@rules_go//go/config:static
+common:macos_arm64 --platforms=@llvm//platforms:macos_arm64
+common:windows_amd64 --platforms=@llvm//platforms:windows_amd64
+
+try-import %workspace%/user.bazelrc
