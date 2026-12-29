@@ -15,11 +15,6 @@ bazel_dep(name = "llvm", version = "0.8.27")
 
 register_toolchains("@llvm//toolchain:all")
 
-# musl targets need --conlyopt=-D_LARGEFILE64_SOURCE: go-sqlite3 v1.14.9 sets
-# -DHAVE_PREAD64=1 on linux, and musl >= 1.2.4 only declares pread64 and
-# off64_t under _LARGEFILE64_SOURCE. Harmless on glibc, so set it globally
-# (.bazelrc: common --conlyopt=-D_LARGEFILE64_SOURCE).
-
 go_sdk = use_extension("@rules_go//go:extensions.bzl", "go_sdk")
 
 # Go version from the toolchain line of go.mod: one source of truth.

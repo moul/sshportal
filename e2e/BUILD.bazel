@@ -7,9 +7,6 @@ load("@rules_shell//shell:sh_test.bzl", "sh_test")
 
 # Same code as //:sshportal, forced static. Manual: on the glibc host lld
 # finds no static libc, so //... must not build it for the host.
-# musl >= 1.2.4 hides pread64/off64_t unless _LARGEFILE64_SOURCE, and
-# go-sqlite3 v1.14.9 sets -DHAVE_PREAD64 on linux: build these with
-# --conlyopt=-D_LARGEFILE64_SOURCE (see the note in MODULE.bazel).
 go_binary(
     name = "sshportal_static",
     embed = ["//:sshportal_lib"],
