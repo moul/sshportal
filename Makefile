@@ -6,6 +6,9 @@ VERSION ?= `git describe --tags --always`
 VCS_REF ?= `git rev-parse --short HEAD`
 GO_INSTALL_OPTS = -ldflags="-X main.GitSha=$(VCS_REF) -X main.GitTag=$(VERSION)"
 PORT ?= 2222
+# One module. rules.mk would otherwise search go.mod files through the
+# bazel-* symlinks and run go inside Bazel's Go SDK.
+GOMOD_DIRS ?= .
 
 include rules.mk
 
