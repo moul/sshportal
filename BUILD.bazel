@@ -82,4 +82,9 @@ go_binary(
     name = "sshportal",
     embed = [":sshportal_lib"],
     visibility = ["//visibility:public"],
+    # Filled only with --config=release (--stamp), like the Makefile ldflags.
+    x_defs = {
+        "main.GitTag": "{STABLE_GIT_TAG}",
+        "main.GitSha": "{STABLE_GIT_SHA}",
+    },
 )

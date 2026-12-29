@@ -13,6 +13,37 @@ go_binary(
     pure = "off",
     static = "on",
     tags = ["manual"],
+    x_defs = {
+        "main.GitTag": "{STABLE_GIT_TAG}",
+        "main.GitSha": "{STABLE_GIT_SHA}",
+    },
+)
+
+# --version: "n/a (n/a)" in a normal build (cacheable), tag and commit with
+# --config=release.
+config_setting(
+    name = "stamped",
+    values = {"stamp": "true"},
+)
+
+genrule(
+    name = "version_script",
+    srcs = ["version_test.sh"],
+    outs = ["version.sh"],
+    cmd = "cp $< $@ && chmod +x $@",
+    executable = True,
+)
+
+sh_test(
+    name = "version_test",
+    srcs = [":version_script"],
+    args = [
+        "$(rootpath //:sshportal)",
+    ] + select({
+        ":stamped": ["stamped"],
+        "//conditions:default": ["unstamped"],
+    }),
+    data = ["//:sshportal"],
 )
 
 platform_transition_binary(
