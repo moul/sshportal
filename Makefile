@@ -12,6 +12,31 @@ include rules.mk
 DB_VERSION ?=	v$(shell grep -E 'ID: "[0-9]+",' pkg/bastion/dbinit.go | tail -n 1 | cut -d'"' -f2)
 AES_KEY ?=	my-dummy-aes-key
 
+BAZEL ?= bazelisk
+# The release binaries: host, cross with real cgo SQLite, static musl.
+BAZEL_TARGETS ?= //:sshportal //e2e:sshportal_linux_arm64 //e2e:sshportal_macos_arm64 \
+	//e2e:sshportal_windows_amd64 //e2e:sshportal_linux_amd64_musl //e2e:sshportal_linux_arm64_musl
+# Manual tests: need file and qemu-aarch64 on PATH.
+BAZEL_E2E ?= //e2e:host_file_test //e2e:linux_arm64_file_test //e2e:macos_arm64_file_test \
+	//e2e:windows_amd64_file_test //e2e:amd64_musl_test //e2e:qemu_arm64_test
+
+# Fails when go.mod is not tidy, gazelle would change a BUILD file, MODULE.bazel
+# or its lock file is stale, or Bazel would link other Go module versions than
+# go.mod names (go_deps.config(checks = "error") in MODULE.bazel).
+.PHONY: bazel-check
+bazel-check:
+	$(GO) mod tidy -diff
+	$(BAZEL) run //:gazelle -- -mode=diff
+	@tmp=$$(mktemp -d) && cp MODULE.bazel MODULE.bazel.lock $$tmp/ && \
+	  $(BAZEL) mod tidy && \
+	  diff -u $$tmp/MODULE.bazel MODULE.bazel && diff -u $$tmp/MODULE.bazel.lock MODULE.bazel.lock
+	$(BAZEL) build --nobuild --lockfile_mode=error --check_direct_dependencies=error //...
+
+.PHONY: bazel-test
+bazel-test:
+	$(BAZEL) test --test_env=PATH //... $(BAZEL_E2E)
+	$(BAZEL) build $(BAZEL_TARGETS)
+
 .PHONY: integration
 integration:
 	cd ./examples/integration && make
