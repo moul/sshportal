@@ -537,11 +537,6 @@
           "importpath": "gopkg.in/check.v1",
           "sum": "h1:Hei/4ADfdWqJk1ZMxUNpqntNwaWcugrBjAiHlqqRiVk=",
           "version": "v1.0.0-20201130134442-10cb98267c6c"
-        },
-        {
-          "importpath": "gopkg.in/yaml.v3",
-          "sum": "h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=",
-          "version": "v3.0.1"
         }
       ],
       "required_mod_files_v1": [
@@ -567,8 +562,8 @@
         },
         {
           "importpath": "github.com/gliderlabs/ssh",
-          "sha256": "0a867ef5555434848537f2a671b9e10913dcff45d52e3ba847ff8280a1a1da50",
-          "version": "v0.3.3"
+          "sha256": "344dc4650ea5bcf7ecdde32c836a00ffaaa20be80b2cf6f048f918373236ee87",
+          "version": "v0.3.8"
         },
         {
           "importpath": "github.com/go-gormigrate/gormigrate/v2",
@@ -687,8 +682,8 @@
         },
         {
           "importpath": "github.com/jackc/pgconn",
-          "sha256": "88de8f8b2213d30670dc935cc1d57a5748d26f3302f23e02110fac9fb1fed464",
-          "version": "v1.10.1"
+          "sha256": "e0fb47aa5f0b369b2153376f46948e7106c3a01d430e77ee9c69b723f9ecea3e",
+          "version": "v1.14.3"
         },
         {
           "importpath": "github.com/jackc/pgio",
@@ -703,22 +698,22 @@
         {
           "importpath": "github.com/jackc/pgproto3/v2",
           "sha256": "a3b244b626d4c9b628066e8d2bdd591395dc9863ea594c5e45c40867e3a0f9f5",
-          "version": "v2.2.0"
+          "version": "v2.3.3"
         },
         {
           "importpath": "github.com/jackc/pgservicefile",
-          "sha256": "a8f467defefd4d7655a8bbce0ff93c67408e9e14cc8a95d9015338770ecd51e1",
-          "version": "v0.0.0-20200714003250-2b9c44734f2b"
+          "sha256": "5f70111b892c17eecec6f97e0cd961cc3922b5daece59c099c855e1062ed0277",
+          "version": "v0.0.0-20221227161230-091c0ba34f0a"
         },
         {
           "importpath": "github.com/jackc/pgtype",
           "sha256": "f21568dcee07beb4b6f49e86d9171ddd2884a999728fb548db2abf59036faea6",
-          "version": "v1.9.0"
+          "version": "v1.14.0"
         },
         {
           "importpath": "github.com/jackc/pgx/v4",
-          "sha256": "5a46ba2332cff7243019b80409343c2a61920ee1a988efae305782251ee94b49",
-          "version": "v4.14.0"
+          "sha256": "2566b78179f5e3397897b74adfa60f9bff18abc12672f1526deee56f7c9bf43a",
+          "version": "v4.18.3"
         },
         {
           "importpath": "github.com/jinzhu/inflection",
@@ -1646,11 +1641,6 @@
           "version": "v1.1.0"
         },
         {
-          "importpath": "github.com/jackc/puddle",
-          "sha256": "5fc99fa273fc5cac83f4a57d73b690769edc41b5a3423e30c51f8d2838b6cea2",
-          "version": "v1.2.0"
-        },
-        {
           "importpath": "github.com/joho/godotenv",
           "sha256": "e711b6177082ae350fc8c4ee3a06b67e2553d11752c6e803ae59106ea56f3a8f",
           "version": "v1.3.0"
@@ -1814,6 +1804,11 @@
           "importpath": "gopkg.in/yaml.v2",
           "sha256": "88d979d2f093d2397f756bc86efa2ca03f73a60d668ceb391b3510029f3f7cfc",
           "version": "v2.2.2"
+        },
+        {
+          "importpath": "gopkg.in/yaml.v3",
+          "sha256": "21579860a20306fcf43b1bd234d1fba319499c77611b71c05f9bf3ba90dab939",
+          "version": "v3.0.1"
         },
         {
           "importpath": "gorm.io/driver/sqlserver",

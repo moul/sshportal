@@ -7,24 +7,31 @@ on:
       - master
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   docker-build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Build the Docker image
         run: docker build . --file Dockerfile
+
   bazel:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - name: Install Go
-        uses: actions/setup-go@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
           go-version-file: go.mod
       - name: Install file and qemu-user for the e2e tests
         run: sudo apt-get update && sudo apt-get install -y file qemu-user
-      - uses: actions/cache@v4
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.cache/bazel-disk
           key: bazel-disk-${{ runner.os }}-${{ hashFiles('MODULE.bazel.lock', 'go.sum') }}
@@ -36,34 +43,32 @@ jobs:
         run: make bazel-check
       - name: Test, then build the release binaries
         run: make bazel-test
-  tests-on-windows:
-    runs-on: windows-latest
+
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        go: ['1.26.x', '1.27.x']
+    runs-on: ${{ matrix.os }}
+    env:
+      CGO_ENABLED: '1'
+      GOTOOLCHAIN: local
     steps:
-      - uses: actions/checkout@v4
-      - name: Install Go
-        uses: actions/setup-go@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          go-version-file: go.mod
-      - name: Run tests on Windows
-        run: make.exe unittest
-        continue-on-error: true
-  tests-on-mac:
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install Go
-        uses: actions/setup-go@v5
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version-file: go.mod
-      - name: Run tests on Unix-like operating systems
-        run: make unittest
-  tests-on-linux:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Install Go
-        uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - name: Run tests on Unix-like operating systems
-        run: make unittest
+          go-version: ${{ matrix.go }}
+      - name: Vet Go packages
+        run: go vet ./...
+      - name: Run tests with SQLite
+        run: go test -race ./...
+      - name: Check Windows build
+        if: matrix.os == 'ubuntu-latest' && matrix.go == '1.27.x'
+        env:
+          CGO_ENABLED: '0'
+          GOOS: windows
+          GOARCH: amd64
+        run: go build -o "$RUNNER_TEMP/sshportal.exe" .
