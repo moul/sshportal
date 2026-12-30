@@ -1,0 +1,16 @@
+load("@rules_go//go:def.bzl", "go_library")
+
+go_library(
+    name = "dbmodels",
+    srcs = [
+        "dbmodels.go",
+        "validator.go",
+    ],
+    importpath = "moul.io/sshportal/pkg/dbmodels",
+    visibility = ["//visibility:public"],
+    deps = [
+        "@com_github_asaskevich_govalidator//:govalidator",
+        "@io_gorm_gorm//:gorm",
+        "@org_golang_x_crypto//ssh",
+    ],
+)

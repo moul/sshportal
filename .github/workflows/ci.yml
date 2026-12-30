@@ -20,6 +20,30 @@ jobs:
       - name: Build the Docker image
         run: docker build . --file Dockerfile
 
+  bazel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Install file and qemu-user for the e2e tests
+        run: sudo apt-get update && sudo apt-get install -y file qemu-user
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/bazel-disk
+          key: bazel-disk-${{ runner.os }}-${{ hashFiles('MODULE.bazel.lock', 'go.sum') }}
+          restore-keys: |
+            bazel-disk-${{ runner.os }}-
+      - name: Use the disk cache
+        run: echo "common --disk_cache=$HOME/.cache/bazel-disk" > user.bazelrc
+      - name: Fail on drift (go.mod, gazelle, MODULE.bazel and its lock)
+        run: make bazel-check
+      - name: Test, then build the release binaries
+        run: make bazel-test
+
   tests:
     strategy:
       fail-fast: false
