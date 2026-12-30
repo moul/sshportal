@@ -2,8 +2,10 @@ common --bes_backend=
 common --incompatible_strict_action_env
 common --repo_env=BAZEL_DO_NOT_DETECT_CPP_TOOLCHAIN=1
 common --experimental_platform_in_output_dir
-# go-sqlite3 v1.14.9 sets HAVE_PREAD64, musl >= 1.2.4 hides pread64 and off64_t without this; harmless elsewhere
-common --conlyopt=-D_LARGEFILE64_SOURCE
+
+# Tag and commit in `sshportal --version`, only with --config=release.
+build:release --stamp
+build:release --workspace_status_command="bash tools/workspace_status.sh"
 
 common:linux_amd64_musl --platforms=@llvm//platforms:linux_amd64_musl
 common:linux_amd64_musl --@rules_go//go/config:static

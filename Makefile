@@ -38,7 +38,7 @@ bazel-check:
 .PHONY: bazel-test
 bazel-test:
 	$(BAZEL) test --test_env=PATH //... $(BAZEL_E2E)
-	$(BAZEL) build $(BAZEL_TARGETS)
+	$(BAZEL) build --config=release $(BAZEL_TARGETS)
 
 .PHONY: integration
 integration:
